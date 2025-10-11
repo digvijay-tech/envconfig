@@ -68,8 +68,8 @@ func ParseEnvLine(line string) string {
 
 	key, value := strings.TrimSpace(parts[0]), strings.TrimSpace(parts[1])
 
-	if key == "" || value == "" {
-		return ""
+	if key == "" {
+		log.Fatalln("missing key")
 	}
 
 	if !isValidEnvKey(key) {
