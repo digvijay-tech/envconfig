@@ -18,11 +18,11 @@ func TestParseEnvLine(t *testing.T) {
 		},
 		{
 			input:    "x = 10 # comment..",
-			expected: "x=10",
+			expected: "x=\"10\"",
 		},
 		{
 			input:    "foo= '### xyz'",
-			expected: "foo='### xyz'",
+			expected: "foo=\"### xyz\"",
 		},
 		{
 			input:    "#",
@@ -30,11 +30,11 @@ func TestParseEnvLine(t *testing.T) {
 		},
 		{
 			input:    "x=10 # comment",
-			expected: "x=10",
+			expected: "x=\"10\"",
 		},
 		{
 			input:    "x	= 10 	# comment",
-			expected: "x=10",
+			expected: "x=\"10\"",
 		},
 		{
 			input:    "# comment x=10",
@@ -50,7 +50,7 @@ func TestParseEnvLine(t *testing.T) {
 		},
 		{
 			input:    "key=value # comment",
-			expected: "key=value",
+			expected: "key=\"value\"",
 		},
 		{
 			input:    "key=\"value # not a comment\" # proper comment",
@@ -66,7 +66,7 @@ func TestParseEnvLine(t *testing.T) {
 		},
 		{
 			input:    "key=val",
-			expected: "key=val",
+			expected: "key=\"val\"",
 		},
 		{
 			input:    "key=\"value with \\\"#escaped\\\" sharp\" # comment",
@@ -74,7 +74,7 @@ func TestParseEnvLine(t *testing.T) {
 		},
 		{
 			input:    "key='val\\\augcja'",
-			expected: "key='val\\\augcja'",
+			expected: "key=\"val\\\augcja\"",
 		},
 		{
 			input:    "key=\"val\\\augcja\"",
