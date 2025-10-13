@@ -10,6 +10,7 @@ type EnvOptions struct {
 	FilePath string
 }
 
+// GetAll reads environment variables from a file (default: ".env" in CWD) and returns them as key-value pairs.
 func GetAll(opts *EnvOptions) map[string]string {
 	rootPath := getRootDir()
 	defaultName := ".env"
