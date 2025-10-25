@@ -10,6 +10,8 @@ func init() {
 	log.SetPrefix("[envconfig] ")
 }
 
-type EnvOptions = internal.EnvOptions
+type EnvOptions[T any] = internal.EnvOptions[T]
 
-var Configure = internal.Configure
+func Configure[T any](opts EnvOptions[T]) (T, error) {
+	return internal.Configure(opts)
+}
