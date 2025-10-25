@@ -36,14 +36,63 @@ func Configure[T any](opts EnvOptions[T]) (T, error) {
 
 	pairs := Preprocess(fileContent)
 
-	// Schema must be a pointer to a struct so fields are addressable/settable
-	rv := reflect.ValueOf(options.Schema)
+	result, err := Parse(pairs, options.Schema)
+	return *result, err
+}
+
+/*
+Reads raw file content line by line, removes empty lines and comment lines (starting with '#'),
+skips entries with invalid keys, and returns the processed key/value pairs as a map[string]string
+*/
+func Preprocess(rawContent string) map[string]string {
+	lines := strings.Split(rawContent, "\n")
+	var pairs = make(map[string]string, 0)
+
+	for _, line := range lines {
+		cleanLine := strings.TrimSpace(line)
+
+		// remove empty lines, comments and lines without assignment operator
+		if cleanLine == "" || strings.HasPrefix(cleanLine, "#") || !strings.Contains(cleanLine, "=") {
+			continue
+		}
+
+		// validate key
+		parts := strings.SplitN(cleanLine, "=", 2)
+		key, val := strings.TrimSpace(parts[0]), strings.TrimSpace(parts[1])
+
+		if !isValidEnvKey(key) {
+			fmt.Println("remove", key)
+			continue
+		}
+
+		if strings.HasPrefix(val, "\"") && strings.HasSuffix(val, "\"") {
+			val = strings.TrimPrefix(val, "\"")
+			val = strings.TrimSuffix(val, "\"")
+		} else if strings.HasPrefix(val, "'") && strings.HasSuffix(val, "'") {
+			val = strings.TrimPrefix(val, "'")
+			val = strings.TrimSuffix(val, "'")
+		}
+
+		pairs[key] = val
+	}
+
+	return pairs
+}
+
+/*
+Parse maps key/value pairs into schema (a non-nil pointer to a struct).
+Fields must use `envconfig` tags. Supports string, int, uint, float and bool.
+Returns the populated schema or an error.
+*/
+func Parse[T any](pairs map[string]string, schema T) (T, error) {
+	// schema must be a pointer to a struct so fields are addressable/settable
+	rv := reflect.ValueOf(schema)
 	if !rv.IsValid() || rv.Kind() != reflect.Ptr || rv.IsNil() || rv.Elem().Kind() != reflect.Struct {
 		var zero T
 		return zero, fmt.Errorf("schema must be a non-nil pointer to a struct, e.g. &MyStruct{}")
 	}
 
-	resultValue := reflect.ValueOf(options.Schema).Elem()
+	resultValue := reflect.ValueOf(schema).Elem()
 	resultType := resultValue.Type()
 
 	for i := 0; i < resultValue.NumField(); i++ {
@@ -97,44 +146,5 @@ func Configure[T any](opts EnvOptions[T]) (T, error) {
 		}
 	}
 
-	return *options.Schema, nil
-}
-
-/*
-Reads raw file content line by line, removes empty lines and comment lines (starting with '#'),
-skips entries with invalid keys, and returns the processed key/value pairs as a map[string]string
-*/
-func Preprocess(rawContent string) map[string]string {
-	lines := strings.Split(rawContent, "\n")
-	var pairs = make(map[string]string, 0)
-
-	for _, line := range lines {
-		cleanLine := strings.TrimSpace(line)
-
-		// remove empty lines, comments and lines without assignment operator
-		if cleanLine == "" || strings.HasPrefix(cleanLine, "#") || !strings.Contains(cleanLine, "=") {
-			continue
-		}
-
-		// validate key
-		parts := strings.SplitN(cleanLine, "=", 2)
-		key, val := strings.TrimSpace(parts[0]), strings.TrimSpace(parts[1])
-
-		if !isValidEnvKey(key) {
-			fmt.Println("remove", key)
-			continue
-		}
-
-		if strings.HasPrefix(val, "\"") && strings.HasSuffix(val, "\"") {
-			val = strings.TrimPrefix(val, "\"")
-			val = strings.TrimSuffix(val, "\"")
-		} else if strings.HasPrefix(val, "'") && strings.HasSuffix(val, "'") {
-			val = strings.TrimPrefix(val, "'")
-			val = strings.TrimSuffix(val, "'")
-		}
-
-		pairs[key] = val
-	}
-
-	return pairs
+	return schema, nil
 }
