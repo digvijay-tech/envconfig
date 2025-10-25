@@ -2,6 +2,7 @@ package internal
 
 import (
 	"fmt"
+	"os"
 	"reflect"
 	"strconv"
 	"strings"
@@ -35,6 +36,11 @@ func Configure[T any](opts EnvOptions[T]) (T, error) {
 	fileContent := readFile(options.FilePath + "/" + options.FileName)
 
 	pairs := Preprocess(fileContent)
+
+	// load .env variables into environment
+	for k, v := range pairs {
+		os.Setenv(k, v)
+	}
 
 	result, err := Parse(pairs, options.Schema)
 	return *result, err

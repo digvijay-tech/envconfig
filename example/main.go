@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"log"
+	"os"
 
 	"github.com/digvijay-tech/envconfig"
 )
@@ -16,8 +17,8 @@ func main() {
 	}
 
 	opts := envconfig.EnvOptions[Person]{
-		FileName: ".env.example",    // if not provided default name is .env
-		FilePath: "./examples/envs", // if not provided default path is cwd
+		FileName: ".env.example",   // if not provided default name is .env
+		FilePath: "./example/envs", // if not provided default path is cwd
 		Schema:   &Person{},
 	}
 
@@ -33,4 +34,11 @@ func main() {
 	if person.IsEngineer {
 		fmt.Printf("%s is an engineer.\n", person.Name)
 	}
+
+	// reading from os environments
+	name := os.Getenv("NAME")
+	age := os.Getenv("AGE")
+
+	fmt.Println("from environment", name)
+	fmt.Println("from environment", age)
 }
