@@ -9,15 +9,15 @@ import (
 
 func main() {
 	type Person struct {
-		Name       string  `envconfig:"NAME"`
-		Age        uint8   `envconfig:"AGE"`
-		IsEngineer bool    `envconfig:"isEngineer"`
-		Height     float32 `envconfig:"height"`
+		Name         string  `envconfig:"NAME"`
+		Age          uint8   `envconfig:"AGE"`
+		IsEngineer   bool    `envconfig:"isEngineer"`
+		TotalGHStars float32 `envconfig:"github_stars"` // 1.7k
 	}
 
 	opts := envconfig.EnvOptions[Person]{
-		FileName: ".env",
-		FilePath: "../",
+		FileName: ".env.example",    // if not provided default name is .env
+		FilePath: "./examples/envs", // if not provided default path is cwd
 		Schema:   &Person{},
 	}
 
@@ -26,11 +26,11 @@ func main() {
 		log.Fatal(err)
 	}
 
-	fmt.Println(person.Name)
-	fmt.Println("age", person.Age)
-	fmt.Println("height", person.Height)
+	fmt.Println("Name:", person.Name)
+	fmt.Println("Age:", person.Age)
+	fmt.Println("Stars:", person.TotalGHStars)
 
 	if person.IsEngineer {
-		fmt.Printf("%s is an engineer\n", person.Name)
+		fmt.Printf("%s is an engineer.\n", person.Name)
 	}
 }
